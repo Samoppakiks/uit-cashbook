@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UIT Cash Book - Form No. 3</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#1a5f7a">
+</head>
+<body>
+    <header>
+        <h1>🏛️ U.I.T. Cash Book</h1>
+        <p>Form No. 3 (See Rule 42)</p>
+        <div class="status" id="status">● Online</div>
+    </header>
+
+    <nav>
+        <button class="tab active" data-tab="entry">📝 Entry</button>
+        <button class="tab" data-tab="receipts">📥 Receipts</button>
+        <button class="tab" data-tab="payments">📤 Payments</button>
+        <button class="tab" data-tab="reports">📊 Reports</button>
+    </nav>
+
+    <main>
+        <!-- Entry Tab -->
+        <section id="entry" class="tab-content active">
+            <div class="entry-type-toggle">
+                <button class="entry-btn active" data-type="receipt">📥 Receipt</button>
+                <button class="entry-btn" data-type="payment">📤 Payment</button>
+            </div>
+
+            <form id="entryForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="refLabel">Receipt/Challan No.</label>
+                        <input type="text" id="refNo" placeholder="Enter number" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Particulars</label>
+                    <input type="text" id="particulars" placeholder="Enter details" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cash (Rs.)</label>
+                        <input type="number" id="cash" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label id="treasuryLabel">Treasury (P.D. Account)</label>
+                        <input type="number" id="treasury" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group" id="voucherGroup" style="display:none;">
+                    <label>Voucher Number</label>
+                    <input type="text" id="voucherNo" placeholder="Enter voucher number">
+                </div>
+
+                <div class="form-group">
+                    <label>Classification Head</label>
+                    <select id="classHead" required>
+                        <option value="">-- Select Head --</option>
+                        <option value="Land Revenue">Land Revenue</option>
+                        <option value="Building Tax">Building Tax</option>
+                        <option value="Water Charges">Water Charges</option>
+                        <option value="Betterment Charges">Betterment Charges</option>
+                        <option value="Development Charges">Development Charges</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Interest">Interest</option>
+                        <option value="Salaries">Salaries</option>
+                        <option value="Office Expenses">Office Expenses</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Miscellaneous">Miscellaneous</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">💾 Save Entry</button>
+            </form>
+        </section>
+
+        <!-- Receipts Tab -->
+        <section id="receipts" class="tab-content">
+            <h2>📥 Receipts Register</h2>
+            <div class="filter-row">
+                <input type="date" id="receiptFromDate">
+                <span>to</span>
+                <input type="date" id="receiptToDate">
+                <button onclick="filterReceipts()">Filter</button>
+            </div>
+            <div class="table-container">
+                <table id="receiptsTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Receipt/Challan No.</th>
+                            <th>Particulars</th>
+                            <th>Cash (Rs.)</th>
+                            <th>Treasury (P.D.)</th>
+                            <th>Head</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td id="receiptCashTotal">0.00</td>
+                            <td id="receiptTreasuryTotal">0.00</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Payments Tab -->
+        <section id="payments" class="tab-content">
+            <h2>📤 Payments Register</h2>
+            <div class="filter-row">
+                <input type="date" id="paymentFromDate">
+                <span>to</span>
+                <input type="date" id="paymentToDate">
+                <button onclick="filterPayments()">Filter</button>
+            </div>
+            <div class="table-container">
+                <table id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Cheque/Challan No.</th>
+                            <th>Particulars</th>
+                            <th>Voucher No.</th>
+                            <th>Cash (Rs.)</th>
+                            <th>Treasury (C.P.D.)</th>
+                            <th>Head</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"><strong>Total</strong></td>
+                            <td id="paymentCashTotal">0.00</td>
+                            <td id="paymentTreasuryTotal">0.00</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Tab -->
+        <section id="reports" class="tab-content">
+            <h2>📊 Reports</h2>
+            
+            <div class="report-card">
+                <h3>💰 Today's Balance</h3>
+                <div class="balance-grid">
+                    <div class="balance-item">
+                        <span class="label">Opening Balance</span>
+                        <span class="value" id="openingBalance">₹ 0.00</span>
+                    </div>
+                    <div class="balance-item receipt">
+                        <span class="label">+ Receipts</span>
+                        <span class="value" id="todayReceipts">₹ 0.00</span>
+                    </div>
+                    <div class="balance-item payment">
+                        <span class="label">- Payments</span>
+                        <span class="value" id="todayPayments">₹ 0.00</span>
+                    </div>
+                    <div class="balance-item closing">
+                        <span class="label">= Closing Balance</span>
+                        <span class="value" id="closingBalance">₹ 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-card">
+                <h3>📅 Monthly Summary</h3>
+                <select id="reportMonth" onchange="generateMonthlyReport()">
+                    <option value="">Select Month</option>
+                </select>
+                <div id="monthlySummary"></div>
+            </div>
+
+            <div class="report-card">
+                <h3>📁 Head-wise Summary</h3>
+                <div id="headwiseSummary"></div>
+            </div>
+
+            <div class="export-buttons">
+                <button onclick="exportToCSV()">📥 Export CSV</button>
+                <button onclick="exportToPDF()">📄 Export PDF</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>UIT Cash Book v1.0 | Data stored locally | <span id="entryCount">0</span> entries</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
